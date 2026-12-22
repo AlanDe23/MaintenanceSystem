@@ -1,4 +1,4 @@
-﻿using MaintenanceSystem.Application.Interfaces;
+﻿using MaintenanceSystem.Application.Interfaces.Repositories;
 using MaintenanceSystem.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 

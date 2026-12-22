@@ -1,4 +1,4 @@
-﻿namespace MaintenanceSystem.Application.Interfaces;
+﻿namespace MaintenanceSystem.Application.Interfaces.Repositories;
 
 public interface IRepository<TEntity> where TEntity : class
 {
