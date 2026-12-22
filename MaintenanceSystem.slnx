@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="MaintenanceSystem.Application/MaintenanceSystem.Application.csproj" />
+    <Project Path="MaintenanceSystem.Domain/MaintenanceSystem.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="MaintenanceSystem.Infrastructure/MaintenanceSystem.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="MaintenanceSystem.Presentation/MaintenanceSystem.Presentation.csproj" />
+  </Folder>
+</Solution>
