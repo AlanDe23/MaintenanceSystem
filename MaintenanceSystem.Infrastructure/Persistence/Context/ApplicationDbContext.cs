@@ -32,6 +32,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<ActividadMantenimiento> ActividadesMantenimiento => Set<ActividadMantenimiento>();
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

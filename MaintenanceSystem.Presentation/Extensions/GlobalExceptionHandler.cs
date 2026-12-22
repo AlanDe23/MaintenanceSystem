@@ -1,4 +1,5 @@
-﻿using MaintenanceSystem.Application.Exceptions;
+﻿
+using MaintenanceSystem.Application.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -24,6 +25,8 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             ValidationException => StatusCodes.Status400BadRequest,
 
+            AuthenticationException => StatusCodes.Status401Unauthorized,
+
             NotFoundException => StatusCodes.Status404NotFound,
 
             ConflictException => StatusCodes.Status409Conflict,
@@ -42,6 +45,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             Title = statusCode switch
             {
                 400 => "Error de validación",
+                401 => "No autorizado",
                 404 => "Recurso no encontrado",
                 409 => "Conflicto",
                 _ => "Error interno del servidor"

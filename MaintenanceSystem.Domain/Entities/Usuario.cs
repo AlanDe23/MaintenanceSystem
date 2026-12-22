@@ -22,5 +22,8 @@ namespace MaintenanceSystem.Domain.Entities
         public DateTime? BloqueadoHasta { get; set; }
 
         public ICollection<HistorialHorasProgramadas> HistorialHoras { get; set; } = new List<HistorialHorasProgramadas>();
+
+
+        public ICollection<RefreshToken> RefreshTokens { get; set; }  = new List<RefreshToken>();
     }
 }
