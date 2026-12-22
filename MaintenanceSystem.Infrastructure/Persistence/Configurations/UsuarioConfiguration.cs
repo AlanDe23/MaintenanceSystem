@@ -1,5 +1,6 @@
 ﻿
 using MaintenanceSystem.Domain.Entities;
+using MaintenanceSystem.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -42,5 +43,10 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 
         builder.Property(x => x.FechaModificacion)
             .HasColumnType("datetime2");
+
+     builder.Property(x => x.Rol)
+    .HasConversion<int>()
+    .HasDefaultValue(RolUsuario.Administrador)
+    .IsRequired();
     }
 }

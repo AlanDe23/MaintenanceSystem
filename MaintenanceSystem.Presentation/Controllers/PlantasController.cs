@@ -1,10 +1,12 @@
 ﻿
 using MaintenanceSystem.Application.DTOs.Plantas;
 using MaintenanceSystem.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MaintenanceSystem.Presentation.Controllers;
 
+[Authorize(Roles = "Administrador")]
 [ApiController]
 [Route("api/[controller]")]
 public class PlantasController : ControllerBase

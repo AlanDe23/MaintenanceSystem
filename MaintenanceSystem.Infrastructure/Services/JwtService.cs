@@ -35,7 +35,8 @@ public class JwtService : IJwtService
         {
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new(ClaimTypes.Name, usuario.NombreUsuario),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim(ClaimTypes.Role, usuario.Rol.ToString())
         };
 
         var token = new JwtSecurityToken(

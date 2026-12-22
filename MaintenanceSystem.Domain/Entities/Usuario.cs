@@ -1,4 +1,5 @@
 ﻿using MaintenanceSystem.Domain.Common;
+using MaintenanceSystem.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,6 +19,8 @@ namespace MaintenanceSystem.Domain.Entities
         public bool Activo { get; set; } = true;
 
         public int IntentosFallidos { get; set; }
+
+        public RolUsuario Rol { get; set; } = RolUsuario.Administrador;
 
         public DateTime? BloqueadoHasta { get; set; }
 
