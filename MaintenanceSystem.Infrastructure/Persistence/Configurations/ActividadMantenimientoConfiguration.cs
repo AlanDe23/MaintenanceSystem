@@ -1,6 +1,6 @@
-﻿using MaintenanceSystem.Domain.Enums;
-using MaintenanceSystem.Domain.Enums;
+﻿
 using MaintenanceSystem.Domain.Entities;
+using MaintenanceSystem.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -38,7 +38,8 @@ public class ActividadMantenimientoConfiguration
         builder.Property(x => x.Estado)
             .HasConversion<string>()
             .HasMaxLength(20)
-            .HasDefaultValue(EstadoActividad.Pendiente);
+            .HasDefaultValue(EstadoActividad.Pendiente)
+            .HasSentinel(EstadoActividad.Pendiente);
 
         builder.HasOne(x => x.Produccion)
             .WithMany(x => x.Actividades)

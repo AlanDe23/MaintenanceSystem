@@ -1,8 +1,8 @@
 ﻿
 using MaintenanceSystem.Domain.Entities;
+using MaintenanceSystem.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MaintenanceSystem.Domain.Enums;
 
 namespace MaintenanceSystem.Infrastructure.Persistence.Configurations;
 
@@ -29,7 +29,8 @@ public class PeriodoSemanalConfiguration
         builder.Property(x => x.Estado)
             .HasConversion<string>()
             .HasMaxLength(20)
-           .HasDefaultValue(EstadoPeriodo.Abierto);
+            .HasDefaultValue(EstadoPeriodo.Abierto)
+            .HasSentinel(EstadoPeriodo.Abierto);
 
         builder.HasMany(x => x.Producciones)
             .WithOne(x => x.Periodo)

@@ -5,9 +5,6 @@ using System.Text;
 
 namespace MaintenanceSystem.Domain.Entities
 {
-
- 
-
     public class Maquina : EntityBase
     {
         public int IdMaquina { get; set; }
@@ -25,8 +22,7 @@ namespace MaintenanceSystem.Domain.Entities
 
         public Planta Planta { get; set; } = null!;
 
-        public ICollection<ProduccionSemanal> Producciones { get; set; }
-            = new List<ProduccionSemanal>();
+        public ICollection<ProduccionSemanal> Producciones { get; set; }  = new List<ProduccionSemanal>();
     }
 
 }

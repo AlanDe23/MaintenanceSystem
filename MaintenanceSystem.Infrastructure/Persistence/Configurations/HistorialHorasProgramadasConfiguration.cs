@@ -26,6 +26,12 @@ public class HistorialHorasProgramadasConfiguration
         builder.Property(x => x.Motivo)
             .HasMaxLength(300);
 
+        builder.Property(x => x.FechaCreacion)
+            .HasColumnName("FechaCambio")
+            .HasColumnType("datetime2");
+
+        builder.Ignore(x => x.FechaModificacion);
+
         builder.HasOne(x => x.Produccion)
             .WithMany(x => x.HistorialHoras)
             .HasForeignKey(x => x.IdProduccion)
