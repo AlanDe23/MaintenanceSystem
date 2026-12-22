@@ -321,6 +321,46 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                     b.ToTable("ProduccionSemanal", (string)null);
                 });
 
+            modelBuilder.Entity("MaintenanceSystem.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<long>("IdRefreshToken")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("IdRefreshToken"));
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSDATETIME()");
+
+                    b.Property<DateTime>("FechaExpiracion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Revocado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("IdRefreshToken");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_RefreshTokens_TokenHash");
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("MaintenanceSystem.Domain.Entities.Tecnico", b =>
                 {
                     b.Property<int>("IdTecnico")
@@ -432,6 +472,11 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int>("Rol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.HasKey("IdUsuario");
 
                     b.HasIndex("NombreUsuario")
@@ -524,6 +569,18 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                     b.Navigation("Periodo");
                 });
 
+            modelBuilder.Entity("MaintenanceSystem.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("MaintenanceSystem.Domain.Entities.Usuario", "Usuario")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RefreshTokens_Usuarios");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("MaintenanceSystem.Domain.Entities.Especialidad", b =>
                 {
                     b.Navigation("Actividades");
@@ -564,6 +621,8 @@ namespace MaintenanceSystem.Infrastructure.Migrations
             modelBuilder.Entity("MaintenanceSystem.Domain.Entities.Usuario", b =>
                 {
                     b.Navigation("HistorialHoras");
+
+                    b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618
         }

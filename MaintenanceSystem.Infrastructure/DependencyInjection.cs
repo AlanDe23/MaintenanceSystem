@@ -1,12 +1,13 @@
 ﻿
 using MaintenanceSystem.Application.Interfaces.Repositories;
+using MaintenanceSystem.Application.Interfaces.Services;
+using MaintenanceSystem.Application.Services;
 using MaintenanceSystem.Infrastructure.Persistence.Context;
 using MaintenanceSystem.Infrastructure.Repositories;
+using MaintenanceSystem.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection; 
-using MaintenanceSystem.Application.Interfaces.Services;
-using MaintenanceSystem.Application.Services;
 
 namespace MaintenanceSystem.Infrastructure;
 
@@ -43,6 +44,11 @@ public static class DependencyInjection
 
         // servicios 
         services.AddScoped<IPlantaService, PlantaService>();
+        services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        services.AddScoped<IJwtService, JwtService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<AdminInicializador>();
+
 
 
         // Unidad de trabajo
