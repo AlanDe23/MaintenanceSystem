@@ -1,11 +1,12 @@
-﻿using MaintenanceSystem.Application.Interfaces;
+﻿
 using MaintenanceSystem.Application.Interfaces.Repositories;
 using MaintenanceSystem.Infrastructure.Persistence.Context;
 using MaintenanceSystem.Infrastructure.Repositories;
-using MaintenanceSystem.Infrastructure.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection; 
+using MaintenanceSystem.Application.Interfaces.Services;
+using MaintenanceSystem.Application.Services;
 
 namespace MaintenanceSystem.Infrastructure;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        // Configuración de la base de datos
         services.AddDbContext<ApplicationDbContext>(options =>
         {
             options.UseSqlServer(
@@ -25,11 +27,26 @@ public static class DependencyInjection
                     errorNumbersToAdd: null));
         });
 
-       
+        // Repositorio genérico
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
+        // Repositorios especializados
+        services.AddScoped<IPlantaRepository, PlantaRepository>();
+        services.AddScoped<IMaquinaRepository, MaquinaRepository>();
+        services.AddScoped<ITecnicoRepository, TecnicoRepository>();
+        services.AddScoped<IPeriodoSemanalRepository, PeriodoSemanalRepository>();
+        services.AddScoped<IProduccionSemanalRepository, ProduccionSemanalRepository>();
+        services.AddScoped<IActividadMantenimientoRepository, ActividadMantenimientoRepository>();
+        services.AddScoped<IHistorialHorasProgramadasRepository, HistorialHorasProgramadasRepository>();
+        services.AddScoped<ITipoMantenimientoRepository, TipoMantenimientoRepository>();
+        services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 
-        services.AddScoped<IUnitOfWork,  MaintenanceSystem.Infrastructure.UnitOfWork.UnitOfWork>();
+        // servicios 
+        services.AddScoped<IPlantaService, PlantaService>();
+
+
+        // Unidad de trabajo
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }

@@ -11,4 +11,9 @@ public interface IRepository<TEntity> where TEntity : class
     void Actualizar(TEntity entidad);
 
     void Eliminar(TEntity entidad);
+
+ 
+
+    Task<bool> ExisteAsync(int id);  
+
 }
