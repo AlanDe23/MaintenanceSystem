@@ -2,6 +2,7 @@
 using MaintenanceSystem.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Reflection.Emit;
 
 namespace MaintenanceSystem.Infrastructure.Persistence.Configurations;
 
@@ -27,5 +28,6 @@ public class TecnicoConfiguration : IEntityTypeConfiguration<Tecnico>
             .WithOne(x => x.Tecnico)
             .HasForeignKey(x => x.IdTecnico)
             .OnDelete(DeleteBehavior.Restrict);
+
     }
 }

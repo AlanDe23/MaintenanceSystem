@@ -7,9 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\Maquinas\" />
-    <Folder Include="DTOs\Mantenimiento\" />
-    <Folder Include="DTOs\Tecnicos\" />
     <Folder Include="DTOs\Usuarios\" />
     <Folder Include="Services\Mappings\" />
     <Folder Include="Services\Validators\" />
@@ -17,6 +14,7 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="17.0.0" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Mapster" Version="10.0.16" />

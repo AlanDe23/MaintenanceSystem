@@ -13,11 +13,12 @@ public class ActividadMantenimientoRepository
         : base(context)
     {
     }
-
     public async Task<List<ActividadMantenimiento>> ObtenerPorProduccionAsync(int idProduccion)
     {
         return await _dbSet
             .AsNoTracking()
+            .Include(a => a.Produccion)
+                .ThenInclude(p => p.Maquina)
             .Include(a => a.TipoMantenimiento)
             .Include(a => a.Especialidad)
             .Include(a => a.Tecnico)
@@ -45,7 +46,9 @@ public class ActividadMantenimientoRepository
         return await _dbSet
             .AsNoTracking()
             .Include(a => a.Produccion)
-            .ThenInclude(p => p.Periodo)
+                .ThenInclude(p => p.Periodo)
+            .Include(a => a.Produccion)
+                .ThenInclude(p => p.Maquina)
             .Include(a => a.TipoMantenimiento)
             .Include(a => a.Especialidad)
             .Include(a => a.Tecnico)
@@ -59,7 +62,10 @@ public class ActividadMantenimientoRepository
         return await _dbSet
             .AsNoTracking()
             .Include(a => a.Produccion)
-            .ThenInclude(p => p.Maquina)
+                .ThenInclude(p => p.Maquina)
+            .Include(a => a.TipoMantenimiento)
+            .Include(a => a.Especialidad)
+            .Include(a => a.Tecnico)
             .Where(a => a.IdTecnico == idTecnico)
             .OrderByDescending(a => a.FechaActividad)
             .ToListAsync();
@@ -70,7 +76,9 @@ public class ActividadMantenimientoRepository
         return await _dbSet
             .AsNoTracking()
             .Include(a => a.Produccion)
-           .ThenInclude(p => p.Maquina)
+                .ThenInclude(p => p.Maquina)
+            .Include(a => a.TipoMantenimiento)
+            .Include(a => a.Especialidad)
             .Include(a => a.Tecnico)
             .Where(a => a.Estado == estado)
             .OrderByDescending(a => a.FechaActividad)

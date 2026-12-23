@@ -48,8 +48,16 @@ public static class DependencyInjection
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<AdminInicializador>();
-
-
+        services.AddScoped<IMaquinaService, MaquinaService>();
+        services.AddScoped<ITecnicoService, TecnicoService>();
+        services.AddScoped<ITipoMantenimientoService, TipoMantenimientoService>();
+        services.AddScoped<IEspecialidadService, EspecialidadService>();
+        services.AddScoped<IPeriodoSemanalService, PeriodoSemanalService>();
+        services.AddScoped<IProduccionSemanalService, ProduccionSemanalService>();
+        services.AddScoped<IActividadMantenimientoService, ActividadMantenimientoService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IReporteMantenimientoService, ReporteMantenimientoService>();
+        services.AddScoped<IReporteExcelService, ReporteExcelService>();
 
         // Unidad de trabajo
         services.AddScoped<IUnitOfWork, UnitOfWork>();

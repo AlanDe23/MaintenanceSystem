@@ -3,6 +3,9 @@ using MaintenanceSystem.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using MaintenanceSystem.Domain.Common;
+using MaintenanceSystem.Domain.Enums;
+using System.Collections.Generic;
 
 namespace MaintenanceSystem.Domain.Entities
 {
