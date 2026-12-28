@@ -1,8 +1,5 @@
 ﻿using MaintenanceSystem.Domain.Common;
 using MaintenanceSystem.Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MaintenanceSystem.Domain.Entities
 {
@@ -24,13 +21,13 @@ namespace MaintenanceSystem.Domain.Entities
 
         public string? Causa { get; set; }
 
-        public decimal TiempoReparacionMinutos { get; set; }
 
-        public decimal TiempoParadaMinutos { get; set; }
+        public decimal TiempoReparacionHoras { get; set; }
 
-        public EstadoActividad Estado { get; set; }= EstadoActividad.Pendiente;
+        public decimal TiempoParadaHoras { get; set; }
 
-       
+        public EstadoActividad Estado { get; set; } = EstadoActividad.Pendiente;
+
         public ProduccionSemanal Produccion { get; set; } = null!;
 
         public TipoMantenimiento TipoMantenimiento { get; set; } = null!;

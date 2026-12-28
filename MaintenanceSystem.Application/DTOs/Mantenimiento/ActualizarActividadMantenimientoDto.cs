@@ -1,5 +1,4 @@
-﻿
-using MaintenanceSystem.Domain.Enums;
+﻿using MaintenanceSystem.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace MaintenanceSystem.Application.DTOs.ActividadesMantenimiento;
@@ -24,11 +23,11 @@ public class ActualizarActividadMantenimientoDto
     [MaxLength(1000)]
     public string? Causa { get; set; }
 
-    [Range(0, 100000)]
-    public decimal TiempoReparacionMinutos { get; set; }
+    [Range(typeof(decimal), "0", "100000")]
+    public decimal TiempoReparacionHoras { get; set; }
 
-    [Range(0, 100000)]
-    public decimal TiempoParadaMinutos { get; set; }
+    [Range(typeof(decimal), "0", "100000")]
+    public decimal TiempoParadaHoras { get; set; }
 
     public EstadoActividad Estado { get; set; }
 }

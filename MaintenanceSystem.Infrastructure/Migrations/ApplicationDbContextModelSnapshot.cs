@@ -67,13 +67,13 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                     b.Property<int>("IdTipoMantenimiento")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("TiempoParadaMinutos")
+                    b.Property<decimal>("TiempoParadaHoras")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)")
                         .HasDefaultValue(0m);
 
-                    b.Property<decimal>("TiempoReparacionMinutos")
+                    b.Property<decimal>("TiempoReparacionHoras")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)")
@@ -380,6 +380,10 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("IdEspecialidad")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEspecialidad");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -390,6 +394,8 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.HasKey("IdTecnico");
+
+                    b.HasIndex("IdEspecialidad");
 
                     b.ToTable("Tecnicos", (string)null);
                 });
@@ -579,6 +585,17 @@ namespace MaintenanceSystem.Infrastructure.Migrations
                         .HasConstraintName("FK_RefreshTokens_Usuarios");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("MaintenanceSystem.Domain.Entities.Tecnico", b =>
+                {
+                    b.HasOne("MaintenanceSystem.Domain.Entities.Especialidad", "Especialidad")
+                        .WithMany()
+                        .HasForeignKey("IdEspecialidad")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Especialidad");
                 });
 
             modelBuilder.Entity("MaintenanceSystem.Domain.Entities.Especialidad", b =>

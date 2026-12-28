@@ -44,9 +44,10 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.Property(x => x.FechaModificacion)
             .HasColumnType("datetime2");
 
-     builder.Property(x => x.Rol)
-    .HasConversion<int>()
-    .HasDefaultValue(RolUsuario.Administrador)
-    .IsRequired();
+        builder.Property(x => x.Rol)
+       .HasConversion<int>()
+       .HasDefaultValue(RolUsuario.Administrador)
+       .HasSentinel((RolUsuario)0)
+       .IsRequired();
     }
 }

@@ -1,5 +1,4 @@
-﻿
-using MaintenanceSystem.Domain.Enums;
+﻿using MaintenanceSystem.Domain.Enums;
 
 namespace MaintenanceSystem.Application.DTOs.ActividadesMantenimiento;
 
@@ -35,9 +34,9 @@ public class ActividadMantenimientoRespuestaDto
 
     public string? Causa { get; set; }
 
-    public decimal TiempoReparacionMinutos { get; set; }
+    public decimal TiempoReparacionHoras { get; set; }
 
-    public decimal TiempoParadaMinutos { get; set; }
+    public decimal TiempoParadaHoras { get; set; }
 
     public EstadoActividad Estado { get; set; }
 }

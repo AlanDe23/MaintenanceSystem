@@ -20,7 +20,7 @@ namespace MaintenanceSystem.Domain.Entities
         public bool Activo { get; set; } = true;
 
         [ForeignKey("IdEspecialidad")]
-        public Especialidad Especialidad { get; set; }
+        public Especialidad Especialidad { get; set; } = null!;
 
         public ICollection<ActividadMantenimiento> Actividades { get; set; }   = new List<ActividadMantenimiento>();
     }

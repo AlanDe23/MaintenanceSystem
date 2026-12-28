@@ -27,12 +27,22 @@ public class ActividadMantenimientoService : IActividadMantenimientoService
 
         if (produccion is null)
             throw new NotFoundException("La producción semanal no existe.");
-
+         
        
-        var periodo = await _unitOfWork.Periodos.ObtenerPorIdAsync(new object[] { produccion.IdPeriodo }, cancellationToken);
+        var periodo = await _unitOfWork.Periodos.ObtenerPorIdAsync(new object[] { produccion.IdPeriodo }, cancellationToken); 
 
         if (periodo is null)
             throw new NotFoundException("El período semanal no existe.");
+
+
+        if (DateOnly.FromDateTime(dto.FechaActividad) < periodo.FechaInicio ||
+          DateOnly.FromDateTime(dto.FechaActividad) > periodo.FechaFin)
+        {
+            throw new ConflictException(
+                $"La fecha de la actividad debe estar dentro del período semanal: " +
+                $"{periodo.FechaInicio:dd/MM/yyyy} al {periodo.FechaFin:dd/MM/yyyy}.");
+        }
+
 
         if (periodo.Estado != EstadoPeriodo.Abierto)
             throw new ConflictException(
@@ -201,6 +211,15 @@ public class ActividadMantenimientoService : IActividadMantenimientoService
         if (periodo is null)
             throw new NotFoundException("El período semanal no existe.");
 
+
+        if (DateOnly.FromDateTime(actividad.FechaActividad) < periodo.FechaInicio ||
+             DateOnly.FromDateTime(actividad.FechaActividad) > periodo.FechaFin)
+        {
+            throw new ConflictException(
+                $"La fecha de la actividad debe estar dentro del período semanal: " +
+                $"{periodo.FechaInicio:dd/MM/yyyy} al {periodo.FechaFin:dd/MM/yyyy}.");
+        } 
+
         if (periodo.Estado != EstadoPeriodo.Abierto)
             throw new ConflictException(
                 "No se pueden modificar actividades de un período cerrado.");
@@ -246,8 +265,8 @@ public class ActividadMantenimientoService : IActividadMantenimientoService
 
         dto.IdPeriodo = actividad.Produccion.IdPeriodo;
         dto.IdMaquina = actividad.Produccion.IdMaquina;
-        dto.CodigoMaquina = actividad.Produccion.Maquina.Codigo;
-        dto.NombreMaquina = actividad.Produccion.Maquina.Nombre;
+        dto.CodigoMaquina = actividad.Produccion.Maquina.Codigo ?? string.Empty;
+        dto.NombreMaquina = actividad.Produccion.Maquina.Nombre ?? string.Empty;
 
         dto.NombreTipoMantenimiento = actividad.TipoMantenimiento.Nombre;
         dto.NombreEspecialidad = actividad.Especialidad.Nombre;
@@ -290,8 +309,8 @@ public class ActividadMantenimientoService : IActividadMantenimientoService
 
         dto.IdPeriodo = produccion.IdPeriodo;
         dto.IdMaquina = produccion.IdMaquina;
-        dto.CodigoMaquina = maquina.Codigo;
-        dto.NombreMaquina = maquina.Nombre;
+        dto.CodigoMaquina = maquina.Codigo ?? string.Empty;
+        dto.NombreMaquina = maquina.Nombre ?? string.Empty;
         dto.NombreTipoMantenimiento = tipo.Nombre;
         dto.NombreEspecialidad = especialidad.Nombre;
         dto.NombreTecnico = tecnico.Nombre;

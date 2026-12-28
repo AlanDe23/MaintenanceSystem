@@ -69,22 +69,20 @@ public class DashboardService : IDashboardService
             .ToList();
 
         decimal totalTiempoReparacion = actividadesOperativas
-            .Sum(a => a.TiempoReparacionMinutos);
+            .Sum(a => a.TiempoReparacionHoras);
 
         decimal totalTiempoParada = actividadesOperativas
-            .Sum(a => a.TiempoParadaMinutos);
+            .Sum(a => a.TiempoParadaHoras);
 
 
         decimal? disponibilidad = null;
 
         if (totalHorasProgramadas > 0)
         {
-            decimal horasParada = totalTiempoParada / 60m;
-
             disponibilidad = decimal.Round(
-                ((totalHorasProgramadas - horasParada)
-                    / totalHorasProgramadas) * 100m,
-                2);
+     ((totalHorasProgramadas - totalTiempoParada)
+         / totalHorasProgramadas) * 100m,
+     2);
         }
 
       
@@ -107,8 +105,8 @@ public class DashboardService : IDashboardService
             ActividadesCompletadas = actividadesCompletadas,
             ActividadesCanceladas = actividadesCanceladas,
 
-            TotalTiempoReparacionMinutos = totalTiempoReparacion,
-            TotalTiempoParadaMinutos = totalTiempoParada,
+            TotalTiempoReparacionHoras = totalTiempoReparacion,
+            TotalTiempoParadaHoras = totalTiempoParada,
 
             DisponibilidadPorcentaje = disponibilidad
         };

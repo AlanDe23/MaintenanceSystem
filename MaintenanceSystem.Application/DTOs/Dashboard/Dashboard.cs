@@ -1,5 +1,4 @@
-﻿
-namespace MaintenanceSystem.Application.DTOs.Dashboard;
+﻿namespace MaintenanceSystem.Application.DTOs.Dashboard;
 
 public class DashboardMantenimientoRespuestaDto
 {
@@ -27,9 +26,9 @@ public class DashboardMantenimientoRespuestaDto
 
     public int ActividadesCanceladas { get; set; }
 
-    public decimal TotalTiempoReparacionMinutos { get; set; }
+    public decimal TotalTiempoReparacionHoras { get; set; }
 
-    public decimal TotalTiempoParadaMinutos { get; set; }
+    public decimal TotalTiempoParadaHoras { get; set; }
 
     public decimal? DisponibilidadPorcentaje { get; set; }
 }

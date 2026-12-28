@@ -11,33 +11,30 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
 {
     private readonly IUnitOfWork _unitOfWork;
 
+    private const decimal NivelServicioMinimo = 85m;
+
     public ReporteMantenimientoService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
     }
 
-
-
-    public async Task<ReporteSemanalPlantaRespuestaDto>
-        ObtenerReporteSemanalPorPlantaAsync(
-            int idPeriodo,
-            int idPlanta,
-            CancellationToken cancellationToken = default)
+    public async Task<ReporteSemanalPlantaRespuestaDto> ObtenerReporteSemanalPorPlantaAsync(
+        int idPeriodo,
+        int idPlanta,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var planta = await _unitOfWork.Plantas
-            .ObtenerPorIdAsync(
-                new object[] { idPlanta },
-                cancellationToken);
+        var planta = await _unitOfWork.Plantas.ObtenerPorIdAsync(
+            new object[] { idPlanta },
+            cancellationToken);
 
         if (planta is null)
             throw new NotFoundException("La planta no existe.");
 
-        var periodo = await _unitOfWork.Periodos
-            .ObtenerPorIdAsync(
-                new object[] { idPeriodo },
-                cancellationToken);
+        var periodo = await _unitOfWork.Periodos.ObtenerPorIdAsync(
+            new object[] { idPeriodo },
+            cancellationToken);
 
         if (periodo is null)
             throw new NotFoundException("El período semanal no existe.");
@@ -64,43 +61,65 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
                 .Where(a => a.Produccion.IdMaquina == maquina.IdMaquina)
                 .ToList();
 
+            // Las actividades canceladas no participan en los cálculos.
             var actividadesOperativas = actividadesMaquina
                 .Where(a => a.Estado != EstadoActividad.Cancelada)
                 .ToList();
 
             decimal horasProgramadas = produccion?.HorasProgramadas ?? 0m;
 
+            // Los tiempos ya están expresados directamente en horas.
             decimal tiempoReparacion = actividadesOperativas
-                .Sum(a => a.TiempoReparacionMinutos);
+                .Sum(a => a.TiempoReparacionHoras);
 
             decimal tiempoParada = actividadesOperativas
-                .Sum(a => a.TiempoParadaMinutos);
+                .Sum(a => a.TiempoParadaHoras);
 
+            // Disponibilidad: utiliza el tiempo de parada.
             decimal? disponibilidad = null;
 
             if (horasProgramadas > 0)
             {
-                decimal horasParada = tiempoParada / 60m;
-
                 disponibilidad = decimal.Round(
-                    ((horasProgramadas - horasParada) / horasProgramadas) * 100m,
+                    ((horasProgramadas - tiempoParada) / horasProgramadas) * 100m,
                     2);
+            }
+
+            // Nivel de servicio: utiliza el tiempo de reparación.
+            decimal? nivelServicio = null;
+            bool? cumpleNivelServicio = null;
+
+            if (horasProgramadas > 0)
+            {
+                decimal nivelCalculado =
+                    ((horasProgramadas - tiempoReparacion)
+                    / horasProgramadas) * 100m;
+
+                nivelServicio = decimal.Round(
+                    Math.Max(0m, nivelCalculado),
+                    2);
+
+                cumpleNivelServicio =
+                    nivelServicio >= NivelServicioMinimo;
             }
 
             detalleMaquinas.Add(new ReporteMaquinaRespuestaDto
             {
                 IdMaquina = maquina.IdMaquina,
-                CodigoMaquina = maquina.Codigo,
+                CodigoMaquina = maquina.Codigo ?? string.Empty,
                 NombreMaquina = maquina.Nombre,
 
                 HorasProgramadas = horasProgramadas,
 
                 TotalActividades = actividadesMaquina.Count,
 
-                TiempoReparacionMinutos = tiempoReparacion,
-                TiempoParadaMinutos = tiempoParada,
+                TiempoReparacionHoras = tiempoReparacion,
+                TiempoParadaHoras = tiempoParada,
 
                 DisponibilidadPorcentaje = disponibilidad,
+
+                NivelServicioPorcentaje = nivelServicio,
+                CumpleNivelServicio = cumpleNivelServicio,
 
                 Actividades = actividadesMaquina
                     .OrderBy(a => a.FechaActividad)
@@ -113,8 +132,8 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
                         FechaActividad = a.FechaActividad,
                         Descripcion = a.Descripcion,
                         Causa = a.Causa,
-                        TiempoReparacionMinutos = (int)a.TiempoReparacionMinutos,
-                        TiempoParadaMinutos = (int)a.TiempoParadaMinutos,
+                        TiempoReparacionHoras = a.TiempoReparacionHoras,
+                        TiempoParadaHoras = a.TiempoParadaHoras,
                         Estado = a.Estado.ToString()
                     })
                     .ToList(),
@@ -123,33 +142,51 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
                     Environment.NewLine,
                     actividadesMaquina
                         .Where(a => !string.IsNullOrWhiteSpace(a.Causa))
-                        .Select(a => a.Causa)
+                        .Select(a => a.Causa!)
                         .Distinct())
             });
         }
 
+        // Totales generales de la planta.
         decimal totalHorasProgramadas = detalleMaquinas
             .Sum(m => m.HorasProgramadas);
 
         decimal totalTiempoReparacion = detalleMaquinas
-            .Sum(m => m.TiempoReparacionMinutos);
+            .Sum(m => m.TiempoReparacionHoras);
 
         decimal totalTiempoParada = detalleMaquinas
-            .Sum(m => m.TiempoParadaMinutos);
+            .Sum(m => m.TiempoParadaHoras);
 
         int totalActividades = detalleMaquinas
             .Sum(m => m.TotalActividades);
 
+        // Disponibilidad general.
         decimal? disponibilidadGeneral = null;
 
         if (totalHorasProgramadas > 0)
         {
-            decimal horasParada = totalTiempoParada / 60m;
-
             disponibilidadGeneral = decimal.Round(
-                ((totalHorasProgramadas - horasParada)
+                ((totalHorasProgramadas - totalTiempoParada)
                     / totalHorasProgramadas) * 100m,
                 2);
+        }
+
+        // Nivel de servicio general.
+        decimal? nivelServicioGeneral = null;
+        bool? cumpleNivelServicioGeneral = null;
+
+        if (totalHorasProgramadas > 0)
+        {
+            decimal nivelCalculado =
+                ((totalHorasProgramadas - totalTiempoReparacion)
+                / totalHorasProgramadas) * 100m;
+
+            nivelServicioGeneral = decimal.Round(
+                Math.Max(0m, nivelCalculado),
+                2);
+
+            cumpleNivelServicioGeneral =
+                nivelServicioGeneral >= NivelServicioMinimo;
         }
 
         return new ReporteSemanalPlantaRespuestaDto
@@ -157,7 +194,7 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
             IdPeriodo = periodo.IdPeriodo,
             IdPlanta = planta.IdPlanta,
 
-            CodigoPlanta = planta.Codigo,
+            CodigoPlanta = planta.Codigo ?? string.Empty,
             NombrePlanta = planta.Nombre,
 
             FechaInicio = periodo.FechaInicio,
@@ -169,14 +206,15 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
 
             TotalActividades = totalActividades,
 
-            TotalTiempoReparacionMinutos = totalTiempoReparacion,
-            TotalTiempoParadaMinutos = totalTiempoParada,
+            TotalTiempoReparacionHoras = totalTiempoReparacion,
+            TotalTiempoParadaHoras = totalTiempoParada,
 
             DisponibilidadPorcentaje = disponibilidadGeneral,
+
+            NivelServicioPorcentaje = nivelServicioGeneral,
+            CumpleNivelServicio = cumpleNivelServicioGeneral,
 
             Maquinas = detalleMaquinas
         };
     }
-
-
 }

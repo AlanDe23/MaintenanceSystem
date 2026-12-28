@@ -107,13 +107,13 @@ public class ActividadMantenimientoRepository
     {
         return await _dbSet
             .Where(a => a.IdProduccion == idProduccion)
-            .SumAsync(a => (decimal?)a.TiempoParadaMinutos) ?? 0m;
+            .SumAsync(a => (decimal?)a.TiempoParadaHoras    ) ?? 0m;
     }
 
     public async Task<decimal> ObtenerTotalTiempoReparacionAsync(int idProduccion)
     {
         return await _dbSet
             .Where(a => a.IdProduccion == idProduccion)
-            .SumAsync(a => (decimal?)a.TiempoReparacionMinutos) ?? 0m;
+            .SumAsync(a => (decimal?)a.TiempoReparacionHoras    ) ?? 0m;
     }
 }
