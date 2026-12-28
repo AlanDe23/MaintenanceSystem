@@ -1,4 +1,4 @@
-using MaintenanceSystem.Application.Settings;
+
 using MaintenanceSystem.Application.Settings;
 using MaintenanceSystem.Infrastructure;
 using MaintenanceSystem.Infrastructure.Services;
@@ -9,10 +9,30 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Manejo global de excepciones
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// Controladores
 builder.Services.AddControllers();
+
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:4200",
+                "https://localhost:4200"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+// Swagger con autenticación JWT
+builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -42,10 +62,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-
+// Configuración JWT
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("JwtSettings"));
-
 
 builder.Services.Configure<AdminInicialSettings>(
     builder.Configuration.GetSection("AdminInicial"));
@@ -57,8 +76,10 @@ var jwtSettings = builder.Configuration
         "No se encontró la configuración JWT.");
 
 if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
-    throw new InvalidOperationException("La clave JWT no está configurada.");
+    throw new InvalidOperationException(
+        "La clave JWT no está configurada.");
 
+// Autenticación
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -83,21 +104,21 @@ builder.Services
         };
     });
 
+// Autorización
 builder.Services.AddAuthorization(options =>
 {
-    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
+    options.FallbackPolicy =
+        new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
 });
 
-
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
+// Infraestructura
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+// Inicialización del administrador
 using (var scope = app.Services.CreateScope())
 {
     var inicializador = scope.ServiceProvider
@@ -106,8 +127,10 @@ using (var scope = app.Services.CreateScope())
     await inicializador.InicializarAsync();
 }
 
+// Manejo global de excepciones
 app.UseExceptionHandler();
 
+// Swagger solamente en desarrollo
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -115,6 +138,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+
+app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 

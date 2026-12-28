@@ -1,5 +1,4 @@
-﻿
-namespace MaintenanceSystem.Application.DTOs.Reportes;
+﻿namespace MaintenanceSystem.Application.DTOs.Reportes;
 
 public class ReporteSemanalPlantaRespuestaDto
 {
@@ -11,6 +10,10 @@ public class ReporteSemanalPlantaRespuestaDto
 
     public string NombrePlanta { get; set; } = string.Empty;
 
+    public decimal? NivelServicioPorcentaje { get; set; }
+
+    public bool? CumpleNivelServicio { get; set; }
+
     public DateOnly FechaInicio { get; set; }
 
     public DateOnly FechaFin { get; set; }
@@ -21,9 +24,9 @@ public class ReporteSemanalPlantaRespuestaDto
 
     public int TotalActividades { get; set; }
 
-    public decimal TotalTiempoReparacionMinutos { get; set; }
+    public decimal TotalTiempoReparacionHoras { get; set; }
 
-    public decimal TotalTiempoParadaMinutos { get; set; }
+    public decimal TotalTiempoParadaHoras { get; set; }
 
     public decimal? DisponibilidadPorcentaje { get; set; }
 

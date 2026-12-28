@@ -16,9 +16,9 @@ public class ReporteActividadRespuestaDto
 
     public string? Causa { get; set; }
 
-    public int TiempoReparacionMinutos { get; set; }
+    public decimal TiempoReparacionHoras { get; set; }
 
-    public int TiempoParadaMinutos { get; set; }
+    public decimal TiempoParadaHoras { get; set; }
 
     public string Estado { get; set; } = string.Empty;
 }

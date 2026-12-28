@@ -119,7 +119,7 @@ public class ProduccionSemanalService : IProduccionSemanalService
             throw new NotFoundException("La máquina asociada no existe.");
 
         var respuesta = produccion.Adapt<ProduccionSemanalRespuestaDto>();
-        respuesta.CodigoMaquina = maquina.Codigo;
+        respuesta.CodigoMaquina = maquina.Codigo ?? string.Empty;
         respuesta.NombreMaquina = maquina.Nombre;
 
         return respuesta;
@@ -188,7 +188,7 @@ public class ProduccionSemanalService : IProduccionSemanalService
         return producciones.Select(p =>
         {
             var respuesta = p.Adapt<ProduccionSemanalRespuestaDto>();
-            respuesta.CodigoMaquina = maquina.Codigo;
+            respuesta.CodigoMaquina = maquina.Codigo ?? string.Empty;
             respuesta.NombreMaquina = maquina.Nombre;
             return respuesta;
         }).ToList();
@@ -250,7 +250,7 @@ public class ProduccionSemanalService : IProduccionSemanalService
     {
         var respuesta = produccion.Adapt<ProduccionSemanalRespuestaDto>();
 
-        respuesta.CodigoMaquina = produccion.Maquina.Codigo;
+        respuesta.CodigoMaquina = produccion.Maquina.Codigo ?? string.Empty;
         respuesta.NombreMaquina = produccion.Maquina.Nombre;
 
         return respuesta;

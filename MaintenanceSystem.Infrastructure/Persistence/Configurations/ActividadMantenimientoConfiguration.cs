@@ -27,11 +27,11 @@ public class ActividadMantenimientoConfiguration
         builder.Property(x => x.Causa)
             .HasMaxLength(1000);
 
-        builder.Property(x => x.TiempoReparacionMinutos)
+        builder.Property(x => x.TiempoReparacionHoras)
             .HasPrecision(10, 2)
             .HasDefaultValue(0);
 
-        builder.Property(x => x.TiempoParadaMinutos)
+        builder.Property(x => x.TiempoParadaHoras)
             .HasPrecision(10, 2)
             .HasDefaultValue(0);
 
@@ -66,3 +66,4 @@ public class ActividadMantenimientoConfiguration
         builder.HasIndex(x => x.Estado);
     }
 }
+

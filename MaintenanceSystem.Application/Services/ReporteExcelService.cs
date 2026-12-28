@@ -6,6 +6,8 @@ namespace MaintenanceSystem.Infrastructure.Services;
 
 public class ReporteExcelService : IReporteExcelService
 {
+    private const decimal NivelServicioMinimo = 85m;
+
     private readonly IReporteMantenimientoService _reporteService;
 
     public ReporteExcelService(
@@ -44,8 +46,6 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Row(1).Height = 40;
         worksheet.Row(2).Height = 12;
         worksheet.Row(3).Height = 12;
-
-        worksheet.Row(1).Height = 40;
 
         // =====================================================
         // INFORMACIÓN DE LA PLANTA
@@ -92,35 +92,51 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Cell("D7").Value = "N.º de mantenimientos";
         worksheet.Cell("E7").Value = reporte.TotalActividades;
 
-        worksheet.Cell("D8").Value = "Tiempo de reparación (min)";
+        worksheet.Cell("D8").Value = "Tiempo de reparación (horas)";
         worksheet.Cell("E8").Value =
-            reporte.TotalTiempoReparacionMinutos;
+            reporte.TotalTiempoReparacionHoras;
 
-        worksheet.Cell("D9").Value = "Tiempo de parada (min)";
+        worksheet.Cell("D9").Value = "Tiempo de parada (horas)";
         worksheet.Cell("E9").Value =
-            reporte.TotalTiempoParadaMinutos;
+            reporte.TotalTiempoParadaHoras;
 
         worksheet.Cell("D10").Value = "Disponibilidad (%)";
         worksheet.Cell("E10").Value =
             reporte.DisponibilidadPorcentaje;
 
-        AplicarEstiloTabla(worksheet.Range("D5:E10"));
+        worksheet.Cell("D11").Value = "Nivel de servicio (%)";
+        worksheet.Cell("E11").Value =
+            reporte.NivelServicioPorcentaje;
+
+        worksheet.Cell("D12").Value = "Cumplimiento (mínimo 85 %)";
+        worksheet.Cell("E12").Value =
+            ObtenerTextoCumplimiento(reporte.CumpleNivelServicio);
+
+        AplicarEstiloTabla(worksheet.Range("D5:E12"));
 
         worksheet.Range("E6:E9").Style.NumberFormat.Format = "#,##0.00";
-        worksheet.Range("E10").Style.NumberFormat.Format = "0.00";
+        worksheet.Range("E10:E11").Style.NumberFormat.Format = "0.00";
+
+        AplicarSemaforoNivelServicio(
+            worksheet.Cell("E11"),
+            reporte.NivelServicioPorcentaje);
+
+        AplicarEstiloCumplimiento(
+            worksheet.Cell("E12"),
+            reporte.CumpleNivelServicio);
 
         // =====================================================
         // RESUMEN OPERACIONAL POR MÁQUINA
         // =====================================================
 
-        const int filaTituloMaquinas = 13;
-        const int filaEncabezadoMaquinas = 14;
+        const int filaTituloMaquinas = 15;
+        const int filaEncabezadoMaquinas = 16;
 
         worksheet.Range(
             filaTituloMaquinas,
             1,
             filaTituloMaquinas,
-            7
+            9
         ).Merge();
 
         worksheet.Cell(filaTituloMaquinas, 1).Value =
@@ -131,7 +147,7 @@ public class ReporteExcelService : IReporteExcelService
                 filaTituloMaquinas,
                 1,
                 filaTituloMaquinas,
-                7
+                9
             )
         );
 
@@ -141,9 +157,11 @@ public class ReporteExcelService : IReporteExcelService
             "Máquina",
             "Horas programadas",
             "N.º mantenimientos",
-            "Tiempo reparación (min)",
-            "Tiempo parada (min)",
-            "Disponibilidad (%)"
+            "Tiempo reparación (horas)",
+            "Tiempo parada (horas)",
+            "Disponibilidad (%)",
+            "Nivel de servicio (%)",
+            "Cumplimiento (85 %)"
         };
 
         for (int i = 0; i < encabezadosMaquinas.Length; i++)
@@ -157,7 +175,7 @@ public class ReporteExcelService : IReporteExcelService
                 filaEncabezadoMaquinas,
                 1,
                 filaEncabezadoMaquinas,
-                7
+                9
             )
         );
 
@@ -178,13 +196,29 @@ public class ReporteExcelService : IReporteExcelService
                 maquina.TotalActividades;
 
             worksheet.Cell(filaActual, 5).Value =
-                maquina.TiempoReparacionMinutos;
+                maquina.TiempoReparacionHoras;
 
             worksheet.Cell(filaActual, 6).Value =
-                maquina.TiempoParadaMinutos;
+                maquina.TiempoParadaHoras;
 
             worksheet.Cell(filaActual, 7).Value =
                 maquina.DisponibilidadPorcentaje;
+
+            worksheet.Cell(filaActual, 8).Value =
+                maquina.NivelServicioPorcentaje;
+
+            worksheet.Cell(filaActual, 9).Value =
+                ObtenerTextoCumplimiento(maquina.CumpleNivelServicio);
+
+            // Color del nivel de servicio.
+            AplicarSemaforoNivelServicio(
+                worksheet.Cell(filaActual, 8),
+                maquina.NivelServicioPorcentaje);
+
+            // Color del cumplimiento.
+            AplicarEstiloCumplimiento(
+                worksheet.Cell(filaActual, 9),
+                maquina.CumpleNivelServicio);
 
             filaActual++;
         }
@@ -204,19 +238,33 @@ public class ReporteExcelService : IReporteExcelService
             reporte.TotalActividades;
 
         worksheet.Cell(filaTotal, 5).Value =
-            reporte.TotalTiempoReparacionMinutos;
+            reporte.TotalTiempoReparacionHoras;
 
         worksheet.Cell(filaTotal, 6).Value =
-            reporte.TotalTiempoParadaMinutos;
+            reporte.TotalTiempoParadaHoras;
 
         worksheet.Cell(filaTotal, 7).Value =
             reporte.DisponibilidadPorcentaje;
 
-        worksheet.Range(filaTotal, 1, filaTotal, 7)
+        worksheet.Cell(filaTotal, 8).Value =
+            reporte.NivelServicioPorcentaje;
+
+        worksheet.Cell(filaTotal, 9).Value =
+            ObtenerTextoCumplimiento(reporte.CumpleNivelServicio);
+
+        worksheet.Range(filaTotal, 1, filaTotal, 9)
             .Style.Font.Bold = true;
 
-        worksheet.Range(filaTotal, 1, filaTotal, 7)
+        worksheet.Range(filaTotal, 1, filaTotal, 9)
             .Style.Fill.BackgroundColor = XLColor.LightGray;
+
+        AplicarSemaforoNivelServicio(
+            worksheet.Cell(filaTotal, 8),
+            reporte.NivelServicioPorcentaje);
+
+        AplicarEstiloCumplimiento(
+            worksheet.Cell(filaTotal, 9),
+            reporte.CumpleNivelServicio);
 
         // =====================================================
         // FILA PROMEDIO
@@ -226,35 +274,68 @@ public class ReporteExcelService : IReporteExcelService
 
         worksheet.Cell(filaPromedio, 1).Value = "PROMEDIO";
 
+        var maquinasConNivelServicio = reporte.Maquinas
+            .Where(m => m.NivelServicioPorcentaje.HasValue)
+            .ToList();
+
+        decimal? promedioNivelServicio = null;
+
         if (reporte.TotalMaquinas > 0)
         {
             worksheet.Cell(filaPromedio, 3).Value =
-                reporte.TotalHorasProgramadas / reporte.TotalMaquinas;
+                reporte.Maquinas.Average(m => m.HorasProgramadas);
 
             worksheet.Cell(filaPromedio, 4).Value =
-                (decimal)reporte.TotalActividades / reporte.TotalMaquinas;
+                reporte.Maquinas.Average(m => m.TotalActividades);
 
             worksheet.Cell(filaPromedio, 5).Value =
-                (decimal)reporte.TotalTiempoReparacionMinutos / reporte.TotalMaquinas;
+                reporte.Maquinas.Average(m => m.TiempoReparacionHoras);
 
             worksheet.Cell(filaPromedio, 6).Value =
-                (decimal)reporte.TotalTiempoParadaMinutos / reporte.TotalMaquinas;
+                reporte.Maquinas.Average(m => m.TiempoParadaHoras);
 
-            worksheet.Cell(filaPromedio, 7).Value =
-                reporte.Maquinas.Average(m => m.DisponibilidadPorcentaje);
+            var disponibilidades = reporte.Maquinas
+                .Where(m => m.DisponibilidadPorcentaje.HasValue)
+                .Select(m => m.DisponibilidadPorcentaje!.Value)
+                .ToList();
+
+            if (disponibilidades.Count > 0)
+            {
+                worksheet.Cell(filaPromedio, 7).Value =
+                    disponibilidades.Average();
+            }
+
+            if (maquinasConNivelServicio.Count > 0)
+            {
+                promedioNivelServicio =
+                    maquinasConNivelServicio
+                        .Average(m => m.NivelServicioPorcentaje!.Value);
+
+                worksheet.Cell(filaPromedio, 8).Value =
+                    promedioNivelServicio;
+
+                AplicarSemaforoNivelServicio(
+                    worksheet.Cell(filaPromedio, 8),
+                    promedioNivelServicio);
+            }
+
+            worksheet.Cell(filaPromedio, 9).Value =
+                maquinasConNivelServicio.Count > 0
+                    ? "Ver detalle (mínimo 85 %)"
+                    : "Sin datos";
         }
 
-        worksheet.Range(filaPromedio, 1, filaPromedio, 7)
+        worksheet.Range(filaPromedio, 1, filaPromedio, 9)
             .Style.Font.Bold = true;
 
-        // Bordes del resumen operacional
+        // Bordes del resumen operacional.
 
         AplicarEstiloTabla(
             worksheet.Range(
                 filaEncabezadoMaquinas,
                 1,
                 filaPromedio,
-                7
+                9
             )
         );
 
@@ -262,14 +343,14 @@ public class ReporteExcelService : IReporteExcelService
             filaEncabezadoMaquinas + 1,
             3,
             filaPromedio,
-            7
+            8
         ).Style.NumberFormat.Format = "#,##0.00";
 
         worksheet.Range(
             filaEncabezadoMaquinas + 1,
             7,
-            filaTotal,
-            7
+            filaPromedio,
+            8
         ).Style.NumberFormat.Format = "0.00";
 
         // =====================================================
@@ -308,8 +389,8 @@ public class ReporteExcelService : IReporteExcelService
             "Técnico",
             "Descripción",
             "Causa",
-            "Tiempo reparación (min)",
-            "Tiempo parada (min)",
+            "Tiempo reparación (horas)",
+            "Tiempo parada (horas)",
             "Estado"
         };
 
@@ -359,10 +440,10 @@ public class ReporteExcelService : IReporteExcelService
                     actividad.Causa;
 
                 worksheet.Cell(filaDetalle, 9).Value =
-                    actividad.TiempoReparacionMinutos;
+                    actividad.TiempoReparacionHoras;
 
                 worksheet.Cell(filaDetalle, 10).Value =
-                    actividad.TiempoParadaMinutos;
+                    actividad.TiempoParadaHoras;
 
                 worksheet.Cell(filaDetalle, 11).Value =
                     actividad.Estado;
@@ -371,7 +452,7 @@ public class ReporteExcelService : IReporteExcelService
             }
         }
 
-        // Bordes del detalle
+        // Bordes del detalle.
 
         if (filaDetalle > filaEncabezadoDetalle + 1)
         {
@@ -396,7 +477,7 @@ public class ReporteExcelService : IReporteExcelService
                 9,
                 filaDetalle - 1,
                 10
-            ).Style.NumberFormat.Format = "#,##0";
+            ).Style.NumberFormat.Format = "#,##0.00";
         }
         else
         {
@@ -421,7 +502,6 @@ public class ReporteExcelService : IReporteExcelService
 
         worksheet.Columns().AdjustToContents();
 
-        // Evitar que algunas columnas queden demasiado estrechas
         worksheet.Column(1).Width = Math.Max(
             worksheet.Column(1).Width, 16);
 
@@ -434,16 +514,25 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Column(8).Width = Math.Max(
             worksheet.Column(8).Width, 30);
 
+        worksheet.Column(9).Width = Math.Max(
+            worksheet.Column(9).Width, 24);
+
+        worksheet.Column(10).Width = Math.Max(
+            worksheet.Column(10).Width, 20);
+
         worksheet.Column(11).Width = Math.Max(
             worksheet.Column(11).Width, 16);
 
-        // Ajustar texto en las columnas de descripción y causa
         worksheet.Column(7).Style.Alignment.WrapText = true;
         worksheet.Column(8).Style.Alignment.WrapText = true;
+        worksheet.Column(9).Style.Alignment.WrapText = true;
 
         worksheet.SheetView.FreezeRows(filaEncabezadoMaquinas);
 
-        // Configuración de impresión
+        // =====================================================
+        // CONFIGURACIÓN DE IMPRESIÓN
+        // =====================================================
+
         worksheet.PageSetup.PageOrientation =
             XLPageOrientation.Landscape;
 
@@ -464,6 +553,58 @@ public class ReporteExcelService : IReporteExcelService
     // =========================================================
     // MÉTODOS AUXILIARES DE FORMATO
     // =========================================================
+
+    private static string ObtenerTextoCumplimiento(bool? cumple)
+    {
+        return cumple switch
+        {
+            true => "Cumple (85 %)",
+            false => "No cumple (85 %)",
+            null => "Sin datos"
+        };
+    }
+
+    private static void AplicarSemaforoNivelServicio(
+        IXLCell celda,
+        decimal? nivelServicio)
+    {
+        if (!nivelServicio.HasValue)
+            return;
+
+        if (nivelServicio.Value < NivelServicioMinimo)
+        {
+            celda.Style.Fill.BackgroundColor = XLColor.LightPink;
+            celda.Style.Font.FontColor = XLColor.DarkRed;
+            celda.Style.Font.Bold = true;
+        }
+        else
+        {
+            celda.Style.Fill.BackgroundColor = XLColor.LightGreen;
+            celda.Style.Font.FontColor = XLColor.DarkGreen;
+            celda.Style.Font.Bold = true;
+        }
+    }
+
+    private static void AplicarEstiloCumplimiento(
+        IXLCell celda,
+        bool? cumple)
+    {
+        if (!cumple.HasValue)
+            return;
+
+        if (cumple.Value)
+        {
+            celda.Style.Fill.BackgroundColor = XLColor.LightGreen;
+            celda.Style.Font.FontColor = XLColor.DarkGreen;
+        }
+        else
+        {
+            celda.Style.Fill.BackgroundColor = XLColor.LightPink;
+            celda.Style.Font.FontColor = XLColor.DarkRed;
+        }
+
+        celda.Style.Font.Bold = true;
+    }
 
     private static void AplicarEstiloTitulo(IXLRange rango)
     {

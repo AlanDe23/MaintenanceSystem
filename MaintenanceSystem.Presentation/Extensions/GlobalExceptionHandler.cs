@@ -34,9 +34,30 @@ public class GlobalExceptionHandler : IExceptionHandler
             _ => StatusCodes.Status500InternalServerError
         };
 
-        if (statusCode == StatusCodes.Status500InternalServerError)
+        switch (statusCode)
         {
-            _logger.LogError(exception, "Error inesperado en el servidor.");
+            case StatusCodes.Status500InternalServerError:
+                _logger.LogError(
+                    exception,
+                    "Error inesperado en el servidor. Ruta: {Ruta}",
+                    httpContext.Request.Path);
+                break;
+
+            case StatusCodes.Status401Unauthorized:
+                _logger.LogWarning(
+                    "Intento de acceso no autorizado. Ruta: {Ruta}",
+                    httpContext.Request.Path);
+                break;
+
+            case StatusCodes.Status400BadRequest:
+            case StatusCodes.Status404NotFound:
+            case StatusCodes.Status409Conflict:
+                _logger.LogInformation(
+                    "Solicitud rechazada. Código: {StatusCode}. Ruta: {Ruta}. Motivo: {Mensaje}",
+                    statusCode,
+                    httpContext.Request.Path,
+                    exception.Message);
+                break;
         }
 
         var problemDetails = new ProblemDetails
