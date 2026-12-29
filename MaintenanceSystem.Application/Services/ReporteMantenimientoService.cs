@@ -57,25 +57,26 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
             var produccion = producciones.FirstOrDefault(
                 p => p.IdMaquina == maquina.IdMaquina);
 
+            // Todas las actividades se conservan para el detalle.
             var actividadesMaquina = actividades
                 .Where(a => a.Produccion.IdMaquina == maquina.IdMaquina)
                 .ToList();
 
-            // Las actividades canceladas no participan en los cálculos.
-            var actividadesOperativas = actividadesMaquina
-                .Where(a => a.Estado != EstadoActividad.Cancelada)
+            // Solamente las actividades completadas participan
+            // en los cálculos de los indicadores.
+            var actividadesCompletadas = actividadesMaquina
+                .Where(a => a.Estado == EstadoActividad.Completada)
                 .ToList();
 
             decimal horasProgramadas = produccion?.HorasProgramadas ?? 0m;
 
-            // Los tiempos ya están expresados directamente en horas.
-            decimal tiempoReparacion = actividadesOperativas
+            decimal tiempoReparacion = actividadesCompletadas
                 .Sum(a => a.TiempoReparacionHoras);
 
-            decimal tiempoParada = actividadesOperativas
+            decimal tiempoParada = actividadesCompletadas
                 .Sum(a => a.TiempoParadaHoras);
 
-            // Disponibilidad: utiliza el tiempo de parada.
+            // Cálculo de disponibilidad.
             decimal? disponibilidad = null;
 
             if (horasProgramadas > 0)
@@ -85,7 +86,7 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
                     2);
             }
 
-            // Nivel de servicio: utiliza el tiempo de reparación.
+            // Cálculo del nivel de servicio.
             decimal? nivelServicio = null;
             bool? cumpleNivelServicio = null;
 
@@ -111,7 +112,8 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
 
                 HorasProgramadas = horasProgramadas,
 
-                TotalActividades = actividadesMaquina.Count,
+                // Cantidad de mantenimientos completados.
+                TotalActividades = actividadesCompletadas.Count,
 
                 TiempoReparacionHoras = tiempoReparacion,
                 TiempoParadaHoras = tiempoParada,
@@ -121,6 +123,7 @@ public class ReporteMantenimientoService : IReporteMantenimientoService
                 NivelServicioPorcentaje = nivelServicio,
                 CumpleNivelServicio = cumpleNivelServicio,
 
+                // Se conservan todas las actividades en el detalle.
                 Actividades = actividadesMaquina
                     .OrderBy(a => a.FechaActividad)
                     .Select(a => new ReporteActividadRespuestaDto

@@ -366,4 +366,61 @@ public class ActividadMantenimientoService : IActividadMantenimientoService
         await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 
+
+    public async Task<bool> CambiarEstadoAsync( int id, CambiarEstadoActividadDto dto,CancellationToken cancellationToken = default)
+    {
+        var actividad = await _unitOfWork.Actividades.ObtenerPorIdAsync(
+            new object[] { id },
+            cancellationToken);
+
+        if (actividad is null)
+            throw new NotFoundException(
+                "La actividad de mantenimiento no existe.");
+
+        if (!Enum.IsDefined(dto.Estado) ||
+            dto.Estado == EstadoActividad.Cancelada)
+        {
+            throw new ConflictException(
+                "El estado seleccionado no es válido. Utiliza Pendiente, EnProceso o Completada.");
+        }
+
+        if (actividad.Estado == EstadoActividad.Cancelada)
+            throw new ConflictException(
+                "No se puede cambiar el estado de una actividad cancelada.");
+
+        if (actividad.Estado == EstadoActividad.Completada)
+            throw new ConflictException(
+                "No se puede modificar el estado de una actividad completada.");
+
+        var produccion = await _unitOfWork.Producciones.ObtenerPorIdAsync(
+            new object[] { actividad.IdProduccion },
+            cancellationToken);
+
+        if (produccion is null)
+            throw new NotFoundException(
+                "No se encontró la producción relacionada con la actividad.");
+
+        var periodo = await _unitOfWork.Periodos.ObtenerPorIdAsync(
+            new object[] { produccion.IdPeriodo },
+            cancellationToken);
+
+        if (periodo is null)
+            throw new NotFoundException(
+                "No se encontró el período semanal relacionado.");
+
+        if (periodo.Estado == EstadoPeriodo.Cerrado)
+            throw new ConflictException(
+                "No se puede cambiar el estado de una actividad de un período cerrado.");
+
+        actividad.Estado = dto.Estado;
+        actividad.ActualizarFechaModificacion();
+
+        _unitOfWork.Actividades.Actualizar(actividad);
+
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+
+        return true;
+    }
+
+
 }

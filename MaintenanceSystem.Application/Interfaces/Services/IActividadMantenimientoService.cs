@@ -25,4 +25,7 @@ public interface IActividadMantenimientoService
     Task<ActividadMantenimientoRespuestaDto> ActualizarAsync( int id, ActualizarActividadMantenimientoDto dto,  CancellationToken cancellationToken = default);
     Task CancelarAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<bool> CambiarEstadoAsync(int id, CambiarEstadoActividadDto dto, CancellationToken cancellationToken = default
+);
+
 }
