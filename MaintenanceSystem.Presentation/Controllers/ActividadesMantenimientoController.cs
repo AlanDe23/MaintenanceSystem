@@ -99,6 +99,17 @@ public class ActividadesMantenimientoController : ControllerBase
         return Ok(resultado);
     }
 
+    [HttpPatch("{id:int}/estado")]
+    public async Task<IActionResult> CambiarEstado(int id,[FromBody] CambiarEstadoActividadDto dto,CancellationToken cancellationToken)
+    {
+        await _service.CambiarEstadoAsync(
+            id,
+            dto,
+            cancellationToken);
+
+        return NoContent();
+    }
+
 
 
     [HttpPatch("{id:int}/cancelar")]

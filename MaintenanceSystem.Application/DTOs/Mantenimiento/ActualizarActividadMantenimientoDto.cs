@@ -29,5 +29,5 @@ public class ActualizarActividadMantenimientoDto
     [Range(typeof(decimal), "0", "100000")]
     public decimal TiempoParadaHoras { get; set; }
 
-    public EstadoActividad Estado { get; set; }
+    
 }

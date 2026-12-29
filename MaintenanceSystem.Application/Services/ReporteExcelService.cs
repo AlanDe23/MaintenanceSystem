@@ -89,7 +89,7 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Cell("D6").Value = "Horas programadas";
         worksheet.Cell("E6").Value = reporte.TotalHorasProgramadas;
 
-        worksheet.Cell("D7").Value = "N.º de mantenimientos";
+        worksheet.Cell("D7").Value = "Mantenimientos completados";
         worksheet.Cell("E7").Value = reporte.TotalActividades;
 
         worksheet.Cell("D8").Value = "Tiempo de reparación (horas)";
@@ -117,7 +117,13 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Range("E6:E9").Style.NumberFormat.Format = "#,##0.00";
         worksheet.Range("E10:E11").Style.NumberFormat.Format = "0.00";
 
-        AplicarSemaforoNivelServicio(
+        // Semáforo de disponibilidad general.
+        AplicarSemaforoPorcentaje(
+            worksheet.Cell("E10"),
+            reporte.DisponibilidadPorcentaje);
+
+        // Semáforo de nivel de servicio general.
+        AplicarSemaforoPorcentaje(
             worksheet.Cell("E11"),
             reporte.NivelServicioPorcentaje);
 
@@ -156,7 +162,7 @@ public class ReporteExcelService : IReporteExcelService
             "Código",
             "Máquina",
             "Horas programadas",
-            "N.º mantenimientos",
+            "Mantenimientos completados",
             "Tiempo reparación (horas)",
             "Tiempo parada (horas)",
             "Disponibilidad (%)",
@@ -210,12 +216,17 @@ public class ReporteExcelService : IReporteExcelService
             worksheet.Cell(filaActual, 9).Value =
                 ObtenerTextoCumplimiento(maquina.CumpleNivelServicio);
 
-            // Color del nivel de servicio.
-            AplicarSemaforoNivelServicio(
+            // Semáforo de disponibilidad.
+            AplicarSemaforoPorcentaje(
+                worksheet.Cell(filaActual, 7),
+                maquina.DisponibilidadPorcentaje);
+
+            // Semáforo de nivel de servicio.
+            AplicarSemaforoPorcentaje(
                 worksheet.Cell(filaActual, 8),
                 maquina.NivelServicioPorcentaje);
 
-            // Color del cumplimiento.
+            // Cumplimiento del nivel de servicio.
             AplicarEstiloCumplimiento(
                 worksheet.Cell(filaActual, 9),
                 maquina.CumpleNivelServicio);
@@ -258,7 +269,13 @@ public class ReporteExcelService : IReporteExcelService
         worksheet.Range(filaTotal, 1, filaTotal, 9)
             .Style.Fill.BackgroundColor = XLColor.LightGray;
 
-        AplicarSemaforoNivelServicio(
+        // Semáforo de disponibilidad total.
+        AplicarSemaforoPorcentaje(
+            worksheet.Cell(filaTotal, 7),
+            reporte.DisponibilidadPorcentaje);
+
+        // Semáforo de nivel de servicio total.
+        AplicarSemaforoPorcentaje(
             worksheet.Cell(filaTotal, 8),
             reporte.NivelServicioPorcentaje);
 
@@ -274,19 +291,18 @@ public class ReporteExcelService : IReporteExcelService
 
         worksheet.Cell(filaPromedio, 1).Value = "PROMEDIO";
 
+        var maquinasConDisponibilidad = reporte.Maquinas
+            .Where(m => m.DisponibilidadPorcentaje.HasValue)
+            .ToList();
+
         var maquinasConNivelServicio = reporte.Maquinas
             .Where(m => m.NivelServicioPorcentaje.HasValue)
             .ToList();
-
-        decimal? promedioNivelServicio = null;
 
         if (reporte.TotalMaquinas > 0)
         {
             worksheet.Cell(filaPromedio, 3).Value =
                 reporte.Maquinas.Average(m => m.HorasProgramadas);
-
-            worksheet.Cell(filaPromedio, 4).Value =
-                reporte.Maquinas.Average(m => m.TotalActividades);
 
             worksheet.Cell(filaPromedio, 5).Value =
                 reporte.Maquinas.Average(m => m.TiempoReparacionHoras);
@@ -294,16 +310,25 @@ public class ReporteExcelService : IReporteExcelService
             worksheet.Cell(filaPromedio, 6).Value =
                 reporte.Maquinas.Average(m => m.TiempoParadaHoras);
 
-            var disponibilidades = reporte.Maquinas
-                .Where(m => m.DisponibilidadPorcentaje.HasValue)
-                .Select(m => m.DisponibilidadPorcentaje!.Value)
-                .ToList();
+            // Promedio de disponibilidad.
+            decimal? promedioDisponibilidad = null;
 
-            if (disponibilidades.Count > 0)
+            if (maquinasConDisponibilidad.Count > 0)
             {
+                promedioDisponibilidad =
+                    maquinasConDisponibilidad
+                        .Average(m => m.DisponibilidadPorcentaje!.Value);
+
                 worksheet.Cell(filaPromedio, 7).Value =
-                    disponibilidades.Average();
+                    promedioDisponibilidad;
+
+                AplicarSemaforoPorcentaje(
+                    worksheet.Cell(filaPromedio, 7),
+                    promedioDisponibilidad);
             }
+
+            // Promedio de nivel de servicio.
+            decimal? promedioNivelServicio = null;
 
             if (maquinasConNivelServicio.Count > 0)
             {
@@ -314,19 +339,24 @@ public class ReporteExcelService : IReporteExcelService
                 worksheet.Cell(filaPromedio, 8).Value =
                     promedioNivelServicio;
 
-                AplicarSemaforoNivelServicio(
+                AplicarSemaforoPorcentaje(
                     worksheet.Cell(filaPromedio, 8),
                     promedioNivelServicio);
             }
 
             worksheet.Cell(filaPromedio, 9).Value =
-                maquinasConNivelServicio.Count > 0
-                    ? "Ver detalle (mínimo 85 %)"
-                    : "Sin datos";
+                "Ver detalle (mínimo 85 %)";
+        }
+        else
+        {
+            worksheet.Cell(filaPromedio, 9).Value = "Sin datos";
         }
 
         worksheet.Range(filaPromedio, 1, filaPromedio, 9)
             .Style.Font.Bold = true;
+
+        worksheet.Range(filaPromedio, 1, filaPromedio, 9)
+            .Style.Fill.BackgroundColor = XLColor.LightGray;
 
         // Bordes del resumen operacional.
 
@@ -564,14 +594,14 @@ public class ReporteExcelService : IReporteExcelService
         };
     }
 
-    private static void AplicarSemaforoNivelServicio(
+    private static void AplicarSemaforoPorcentaje(
         IXLCell celda,
-        decimal? nivelServicio)
+        decimal? porcentaje)
     {
-        if (!nivelServicio.HasValue)
+        if (!porcentaje.HasValue)
             return;
 
-        if (nivelServicio.Value < NivelServicioMinimo)
+        if (porcentaje.Value < NivelServicioMinimo)
         {
             celda.Style.Fill.BackgroundColor = XLColor.LightPink;
             celda.Style.Font.FontColor = XLColor.DarkRed;
