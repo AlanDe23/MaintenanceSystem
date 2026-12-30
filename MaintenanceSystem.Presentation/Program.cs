@@ -24,7 +24,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:4200",
-                "https://localhost:4200"
+                "https://localhost:4200",
+                "https://alandeleon-001-site6.itempurl.com"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
